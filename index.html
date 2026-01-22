@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0055a5">
+    <meta name="description" content="JFB Field Notes - Hydrographic Survey Field Data App">
+    
+    <title>JFB Field Notes</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- jsPDF for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <img src="BrennanLogo.jpg" alt="Brennan Marine" class="logo" id="headerLogo">
+            <h1>JFB Field Notes</h1>
+            <div class="header-buttons">
+                <button id="menuBtn" class="icon-btn" title="Menu">☰</button>
+            </div>
+        </header>
+
+        <!-- Side Menu -->
+        <div id="sideMenu" class="side-menu">
+            <div class="menu-header">
+                <h2>Menu</h2>
+                <button id="closeMenuBtn" class="close-btn">×</button>
+            </div>
+            <nav class="menu-nav">
+                <button id="newFormBtn" class="menu-item">📄 New Form</button>
+                <button id="saveFormBtn" class="menu-item">💾 Save As...</button>
+                <button id="loadFormBtn" class="menu-item">📂 Load Saved Form</button>
+                <hr>
+                <button id="exportPdfBtn" class="menu-item">📑 Export to PDF</button>
+                <hr>
+                <button id="manageControlPtsBtn" class="menu-item">📍 Manage Control Points</button>
+                <button id="manageDropdownsBtn" class="menu-item">📋 Manage Dropdowns</button>
+                <button id="manageTemplatesBtn" class="menu-item">📝 Manage Templates</button>
+                <button id="saveTemplateBtn" class="menu-item">💾 Save As Template</button>
+                <hr>
+                <button id="viewSavedFormsBtn" class="menu-item">📚 View All Saved Forms</button>
+                <hr>
+                <div class="menu-info">
+                    <small>Version 2.0 PWA</small><br>
+                    <small id="offlineStatus">● Online</small>
+                </div>
+            </nav>
+        </div>
+        <div id="menuOverlay" class="menu-overlay"></div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="mbes">MBES</button>
+            <button class="tab-btn" data-tab="sbes">SBES</button>
+        </div>
+
+        <!-- MBES Tab Content -->
+        <div id="mbesTab" class="tab-content active">
+            <form id="mbesForm" class="field-form">
+                <!-- Project Information -->
+                <section class="form-section">
+                    <h2 class="section-header">MBES FIELD NOTES</h2>
+                    
+                    <div class="form-group">
+                        <label for="mbesDate">Date</label>
+                        <input type="date" id="mbesDate" name="date">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesProjNum">Project Number</label>
+                        <input type="text" id="mbesProjNum" name="projNum" placeholder="Enter project number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesCrew">Crew</label>
+                        <input type="text" id="mbesCrew" name="crew" placeholder="Enter crew names">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesSurveyName">Survey Name</label>
+                        <input type="text" id="mbesSurveyName" name="surveyName" placeholder="Enter survey name">
+                    </div>
+                </section>
+
+                <!-- Weather/Conditions -->
+                <section class="form-section">
+                    <h2 class="section-header">WEATHER / CONDITIONS</h2>
+                    
+                    <div class="weather-button-row">
+                        <button type="button" class="btn btn-secondary btn-small" onclick="getWeather('mbes')">
+                            🌤️ Get Current Weather
+                        </button>
+                    </div>
+                    
+                    <div class="form-row two-col">
+                        <div class="form-group">
+                            <label for="mbesWeatherConditions">Weather</label>
+                            <select id="mbesWeatherConditions" name="weatherConditions" class="editable-select">
+                                <option value="">Select...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesAirTemp">Air Temp</label>
+                            <div class="temp-input-row">
+                                <input type="number" step="any" id="mbesAirTemp" name="airTemp" placeholder="Temp" class="temp-input">
+                                <select id="mbesAirTempUnit" name="airTempUnit" class="temp-unit-select">
+                                    <option value="°F">°F</option>
+                                    <option value="°C">°C</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row two-col">
+                        <div class="form-group">
+                            <label for="mbesWindSpeed">Wind Speed</label>
+                            <div class="temp-input-row">
+                                <input type="number" step="any" id="mbesWindSpeed" name="windSpeed" placeholder="Speed" class="temp-input">
+                                <select id="mbesWindSpeedUnit" name="windSpeedUnit" class="temp-unit-select wind-unit">
+                                    <option value="MPH">MPH</option>
+                                    <option value="KM/H">KM/H</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesWindDirection">Wind Direction</label>
+                            <select id="mbesWindDirection" name="windDirection">
+                                <option value="">Select...</option>
+                                <option value="N">N</option>
+                                <option value="NNE">NNE</option>
+                                <option value="NE">NE</option>
+                                <option value="ENE">ENE</option>
+                                <option value="E">E</option>
+                                <option value="ESE">ESE</option>
+                                <option value="SE">SE</option>
+                                <option value="SSE">SSE</option>
+                                <option value="S">S</option>
+                                <option value="SSW">SSW</option>
+                                <option value="SW">SW</option>
+                                <option value="WSW">WSW</option>
+                                <option value="W">W</option>
+                                <option value="WNW">WNW</option>
+                                <option value="NW">NW</option>
+                                <option value="NNW">NNW</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesWaterTemp">Water Temp</label>
+                        <div class="temp-input-row">
+                            <input type="number" step="any" id="mbesWaterTemp" name="waterTemp" placeholder="Temp" class="temp-input">
+                            <select id="mbesWaterTempUnit" name="waterTempUnit" class="temp-unit-select">
+                                <option value="°F">°F</option>
+                                <option value="°C">°C</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Equipment -->
+                <section class="form-section">
+                    <h2 class="section-header">EQUIPMENT</h2>
+                    
+                    <div class="form-group">
+                        <label for="mbesVessel">Vessel</label>
+                        <select id="mbesVessel" name="vessel" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesBaseStation">Base Station</label>
+                        <select id="mbesBaseStation" name="baseStation" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesPositioning">Positioning</label>
+                        <select id="mbesPositioning" name="positioning" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesSonar">Sonar</label>
+                        <select id="mbesSonar" name="sonar" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesFrequency">Frequency</label>
+                        <select id="mbesFrequency" name="frequency" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesSvel">SVEL</label>
+                        <select id="mbesSvel" name="svel" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesRadio">Radio</label>
+                        <select id="mbesRadio" name="radio" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Coordinate System -->
+                <section class="form-section">
+                    <h2 class="section-header">COORDINATE SYSTEM</h2>
+                    
+                    <div class="form-group">
+                        <label for="mbesHorzDatum">Horizontal Datum</label>
+                        <select id="mbesHorzDatum" name="horzDatum" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesVertDatum">Vertical Datum</label>
+                        <select id="mbesVertDatum" name="vertDatum" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesCoordSystem">Coordinate System</label>
+                        <input type="text" id="mbesCoordSystem" name="coordSystem" placeholder="Enter coordinate system">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesGeoid">Geoid</label>
+                        <select id="mbesGeoid" name="geoid" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesHorzUnits">Horizontal Units</label>
+                        <select id="mbesHorzUnits" name="horzUnits" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesVertUnits">Vertical Units</label>
+                        <select id="mbesVertUnits" name="vertUnits" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Hypack Offsets -->
+                <section class="form-section">
+                    <h2 class="section-header">HYPACK OFFSETS</h2>
+                    
+                    <div class="offset-table">
+                        <div class="offset-header">
+                            <span></span>
+                            <span>Starboard</span>
+                            <span>Forward</span>
+                            <span>Vertical</span>
+                        </div>
+                        <div class="offset-row">
+                            <span class="offset-label">0° Head</span>
+                            <input type="text" id="mbes0DegStbd" name="offset0Stbd" placeholder="0.000">
+                            <input type="text" id="mbes0DegFwd" name="offset0Fwd" placeholder="0.000">
+                            <input type="text" id="mbes0DegVert" name="offset0Vert" placeholder="0.000">
+                        </div>
+                        <div class="offset-row">
+                            <span class="offset-label">45° Head</span>
+                            <input type="text" id="mbes45DegStbd" name="offset45Stbd" placeholder="0.000">
+                            <input type="text" id="mbes45DegFwd" name="offset45Fwd" placeholder="0.000">
+                            <input type="text" id="mbes45DegVert" name="offset45Vert" placeholder="0.000">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- POS Offsets -->
+                <section class="form-section">
+                    <h2 class="section-header">POS OFFSETS</h2>
+                    
+                    <div class="offset-table">
+                        <div class="offset-header">
+                            <span></span>
+                            <span>X</span>
+                            <span>Y</span>
+                            <span>Z</span>
+                        </div>
+                        <div class="offset-row">
+                            <span class="offset-label">Ref to IMU Target</span>
+                            <input type="text" id="mbesRefIMU_X" name="refImuX" placeholder="0.000">
+                            <input type="text" id="mbesRefIMU_Y" name="refImuY" placeholder="0.000">
+                            <input type="text" id="mbesRefIMU_Z" name="refImuZ" placeholder="0.000">
+                        </div>
+                        <div class="offset-row">
+                            <span class="offset-label">IMU Frame w.r.t Ref</span>
+                            <input type="text" id="mbesIMUFrame_X" name="imuFrameX" placeholder="0.000">
+                            <input type="text" id="mbesIMUFrame_Y" name="imuFrameY" placeholder="0.000">
+                            <input type="text" id="mbesIMUFrame_Z" name="imuFrameZ" placeholder="0.000">
+                        </div>
+                        <div class="offset-row">
+                            <span class="offset-label">Ref to Primary GNSS</span>
+                            <input type="text" id="mbesRefGNSS_X" name="refGnssX" placeholder="0.000">
+                            <input type="text" id="mbesRefGNSS_Y" name="refGnssY" placeholder="0.000">
+                            <input type="text" id="mbesRefGNSS_Z" name="refGnssZ" placeholder="0.000">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="mbesBareIMU" name="bareImu">
+                            <span>Bare IMU Enabled</span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- Position Check-In -->
+                <section class="form-section">
+                    <h2 class="section-header">HORIZONTAL & VERTICAL POSITION CHECK-IN</h2>
+                    
+                    <div class="form-group">
+                        <label for="mbesCheckInCP">Control Point</label>
+                        <select id="mbesCheckInCP" name="checkInCP" class="control-point-select">
+                            <option value="">Select control point...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mbesCheckInEasting">Easting</label>
+                            <input type="text" id="mbesCheckInEasting" name="checkInEasting" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesCheckInNorthing">Northing</label>
+                            <input type="text" id="mbesCheckInNorthing" name="checkInNorthing" placeholder="0.000">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mbesCheckInZElev">Z/Elev</label>
+                            <input type="text" id="mbesCheckInZElev" name="checkInZElev" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesCheckInH">ΔH (calc)</label>
+                            <input type="text" id="mbesCheckInH" name="checkInH" readonly class="calculated">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesCheckInV">ΔV (calc)</label>
+                            <input type="text" id="mbesCheckInV" name="checkInV" readonly class="calculated">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mbesCheckInHTol">H Tolerance</label>
+                            <input type="text" id="mbesCheckInHTol" name="checkInHTol" placeholder="0.10">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesCheckInVTol">V Tolerance</label>
+                            <input type="text" id="mbesCheckInVTol" name="checkInVTol" placeholder="0.10">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tide/WSE Check-In -->
+                <section class="form-section">
+                    <h2 class="section-header">TIDE/WSE CHECK-IN</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mbesTideInZ">Z</label>
+                            <input type="text" id="mbesTideInZ" name="tideInZ" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesTideInLoc">Location</label>
+                            <input type="text" id="mbesTideInLoc" name="tideInLoc" placeholder="Enter location">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sound Velocity In -->
+                <section class="form-section">
+                    <h2 class="section-header">SOUND VELOCITY MEASUREMENT-IN</h2>
+                    
+                    <div class="form-group">
+                        <label for="mbesSVelInAvg">Avg. value from cast</label>
+                        <div class="temp-input-row">
+                            <input type="number" step="any" id="mbesSVelInAvg" name="svelInAvg" placeholder="Enter value" class="temp-input">
+                            <select id="mbesSVelInUnit" name="svelInUnit" class="temp-unit-select svel-unit">
+                                <option value="F/S">F/S</option>
+                                <option value="M/S">M/S</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Final Elevation Calculator -->
+                <section class="form-section">
+                    <h2 class="section-header">FINAL ELEVATION CALCULATOR</h2>
+                    
+                    <div class="form-group">
+                        <label for="mbesFinalTide">Tide</label>
+                        <input type="text" id="mbesFinalTide" name="finalTide" placeholder="0.000" class="calc-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesFinalBarDepth">Bar Depth Below WL</label>
+                        <div class="temp-input-row">
+                            <input type="number" step="any" id="mbesFinalBarDepth" name="finalBarDepth" placeholder="0.000" class="temp-input calc-input">
+                            <select id="mbesFinalBarDepthUnit" name="finalBarDepthUnit" class="temp-unit-select depth-unit">
+                                <option value="ft">ft</option>
+                                <option value="m">m</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesFinalCalcElev">Calculated Bar Elevation</label>
+                        <input type="text" id="mbesFinalCalcElev" name="finalCalcElev" readonly class="calculated">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mbesFinalHypack">Hypack's Final Elevation</label>
+                        <input type="text" id="mbesFinalHypack" name="finalHypack" placeholder="0.000" class="calc-input">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mbesFinalZ">ΔZ (calc)</label>
+                            <input type="text" id="mbesFinalZ" name="finalZ" readonly class="calculated">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesFinalTol">Tolerance</label>
+                            <input type="text" id="mbesFinalTol" name="finalTol" placeholder="0.10">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Position Check-Out -->
+                <section class="form-section">
+                    <h2 class="section-header">HORIZONTAL & VERTICAL POSITION CHECK-OUT</h2>
+                    
+                    <div class="form-group">
+                        <label for="mbesCheckOutCP">Control Point</label>
+                        <select id="mbesCheckOutCP" name="checkOutCP" class="control-point-select">
+                            <option value="">Select control point...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mbesCheckOutEasting">Easting</label>
+                            <input type="text" id="mbesCheckOutEasting" name="checkOutEasting" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesCheckOutNorthing">Northing</label>
+                            <input type="text" id="mbesCheckOutNorthing" name="checkOutNorthing" placeholder="0.000">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mbesCheckOutZElev">Z/Elev</label>
+                            <input type="text" id="mbesCheckOutZElev" name="checkOutZElev" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesCheckOutH">ΔH (calc)</label>
+                            <input type="text" id="mbesCheckOutH" name="checkOutH" readonly class="calculated">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesCheckOutV">ΔV (calc)</label>
+                            <input type="text" id="mbesCheckOutV" name="checkOutV" readonly class="calculated">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mbesCheckOutHTol">H Tolerance</label>
+                            <input type="text" id="mbesCheckOutHTol" name="checkOutHTol" placeholder="0.10">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesCheckOutVTol">V Tolerance</label>
+                            <input type="text" id="mbesCheckOutVTol" name="checkOutVTol" placeholder="0.10">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tide/WSE Check-Out -->
+                <section class="form-section">
+                    <h2 class="section-header">TIDE/WSE CHECK-OUT</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mbesTideOutZ">Z</label>
+                            <input type="text" id="mbesTideOutZ" name="tideOutZ" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesTideOutLoc">Location</label>
+                            <input type="text" id="mbesTideOutLoc" name="tideOutLoc" placeholder="Enter location">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sound Velocity Out -->
+                <section class="form-section">
+                    <h2 class="section-header">SOUND VELOCITY MEASUREMENT-OUT</h2>
+                    
+                    <div class="form-group">
+                        <label for="mbesSVelOutAvg">Avg. value from cast</label>
+                        <div class="temp-input-row">
+                            <input type="number" step="any" id="mbesSVelOutAvg" name="svelOutAvg" placeholder="Enter value" class="temp-input">
+                            <select id="mbesSVelOutUnit" name="svelOutUnit" class="temp-unit-select svel-unit">
+                                <option value="F/S">F/S</option>
+                                <option value="M/S">M/S</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Post-Processing -->
+                <section class="form-section">
+                    <h2 class="section-header">POST-PROCESSING INFORMATION & CHECKS</h2>
+                    
+                    <h3 class="subsection-header">Check Line Statistics</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mbesCheckLineMeanDiff">Mean Difference</label>
+                            <input type="text" id="mbesCheckLineMeanDiff" name="checkLineMeanDiff" placeholder="Tol: 0.20 FT">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesCheckLineStdDev">Standard Deviation</label>
+                            <input type="text" id="mbesCheckLineStdDev" name="checkLineStdDev" placeholder="Tol: 0.25 FT">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="mbesCheckLine95Conf">95% Confidence</label>
+                        <input type="text" id="mbesCheckLine95Conf" name="checkLine95Conf" placeholder="Tol: 0.50 FT">
+                    </div>
+                    
+                    <h3 class="subsection-header">Beam Angle Test</h3>
+                    <div class="form-group">
+                        <label for="mbesBeamAngleLimit">Beam Angle Limit</label>
+                        <input type="text" id="mbesBeamAngleLimit" name="beamAngleLimit" placeholder="Enter beam angle limit">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mbesBeamAngleMeanDiff">Mean Difference</label>
+                            <input type="text" id="mbesBeamAngleMeanDiff" name="beamAngleMeanDiff" placeholder="Tol: 0.05 FT*">
+                        </div>
+                        <div class="form-group">
+                            <label for="mbesBeamAngleStdDev">Standard Deviation</label>
+                            <input type="text" id="mbesBeamAngleStdDev" name="beamAngleStdDev" placeholder="Tol: 0.25 FT">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="mbesBeamAngle95Conf">95% Confidence</label>
+                        <input type="text" id="mbesBeamAngle95Conf" name="beamAngle95Conf" placeholder="Tol: 0.50 FT">
+                    </div>
+                    <p class="tolerance-note">*Tolerance based on results from reference surface created by same vessel</p>
+                    
+                    <h3 class="subsection-header">Patch Test Values</h3>
+                    <div class="offset-table">
+                        <div class="offset-header">
+                            <span></span>
+                            <span>Yaw</span>
+                            <span>Pitch</span>
+                            <span>Roll</span>
+                            <span>Latency</span>
+                        </div>
+                        <div class="offset-row patch-row">
+                            <span class="offset-label">0° Head</span>
+                            <input type="text" id="mbesPatch0Yaw" name="patch0Yaw" placeholder="0.000">
+                            <input type="text" id="mbesPatch0Pitch" name="patch0Pitch" placeholder="0.000">
+                            <input type="text" id="mbesPatch0Roll" name="patch0Roll" placeholder="0.000">
+                            <input type="text" id="mbesPatch0Latency" name="patch0Latency" placeholder="0.000">
+                        </div>
+                        <div class="offset-row patch-row">
+                            <span class="offset-label">45° Head</span>
+                            <input type="text" id="mbesPatch45Yaw" name="patch45Yaw" placeholder="0.000">
+                            <input type="text" id="mbesPatch45Pitch" name="patch45Pitch" placeholder="0.000">
+                            <input type="text" id="mbesPatch45Roll" name="patch45Roll" placeholder="0.000">
+                            <input type="text" id="mbesPatch45Latency" name="patch45Latency" placeholder="0.000">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="mbesGridConvergence" name="gridConvergence">
+                            <span>Grid Convergence Enabled</span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- Notes -->
+                <section class="form-section">
+                    <h2 class="section-header">NOTES</h2>
+                    
+                    <div class="form-group">
+                        <textarea id="mbesNotes" name="notes" rows="6" placeholder="Enter detailed notes here..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Photos</label>
+                        <div class="photo-upload-area">
+                            <input type="file" id="mbesPhotoInput" accept="image/*" multiple style="display: none;">
+                            <div class="photo-buttons">
+                                <button type="button" class="btn btn-secondary" onclick="takePhoto('mbes')">
+                                    📷 Take Photo
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="uploadPhoto('mbes')">
+                                    📁 Upload Photo
+                                </button>
+                            </div>
+                            <div id="mbesPhotoPreview" class="photo-preview"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Save Button -->
+                <div class="form-actions">
+                    <button type="button" id="saveMbesBtn" class="btn btn-primary btn-large">
+                        💾 Save MBES Field Log
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- SBES Tab Content -->
+        <div id="sbesTab" class="tab-content">
+            <form id="sbesForm" class="field-form">
+                <!-- Project Information -->
+                <section class="form-section">
+                    <h2 class="section-header">SBES FIELD NOTES</h2>
+                    
+                    <div class="form-group">
+                        <label for="sbesDate">Date</label>
+                        <input type="date" id="sbesDate" name="date">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesProjNum">Project Number</label>
+                        <input type="text" id="sbesProjNum" name="projNum" placeholder="Enter project number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesCrew">Crew</label>
+                        <input type="text" id="sbesCrew" name="crew" placeholder="Enter crew names">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesSurveyName">Survey Name</label>
+                        <input type="text" id="sbesSurveyName" name="surveyName" placeholder="Enter survey name">
+                    </div>
+                </section>
+
+                <!-- Weather/Conditions -->
+                <section class="form-section">
+                    <h2 class="section-header">WEATHER / CONDITIONS</h2>
+                    
+                    <div class="weather-button-row">
+                        <button type="button" class="btn btn-secondary btn-small" onclick="getWeather('sbes')">
+                            🌤️ Get Current Weather
+                        </button>
+                    </div>
+                    
+                    <div class="form-row two-col">
+                        <div class="form-group">
+                            <label for="sbesWeatherConditions">Weather</label>
+                            <select id="sbesWeatherConditions" name="weatherConditions" class="editable-select">
+                                <option value="">Select...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesAirTemp">Air Temp</label>
+                            <div class="temp-input-row">
+                                <input type="number" step="any" id="sbesAirTemp" name="airTemp" placeholder="Temp" class="temp-input">
+                                <select id="sbesAirTempUnit" name="airTempUnit" class="temp-unit-select">
+                                    <option value="°F">°F</option>
+                                    <option value="°C">°C</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row two-col">
+                        <div class="form-group">
+                            <label for="sbesWindSpeed">Wind Speed</label>
+                            <div class="temp-input-row">
+                                <input type="number" step="any" id="sbesWindSpeed" name="windSpeed" placeholder="Speed" class="temp-input">
+                                <select id="sbesWindSpeedUnit" name="windSpeedUnit" class="temp-unit-select wind-unit">
+                                    <option value="MPH">MPH</option>
+                                    <option value="KM/H">KM/H</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesWindDirection">Wind Direction</label>
+                            <select id="sbesWindDirection" name="windDirection">
+                                <option value="">Select...</option>
+                                <option value="N">N</option>
+                                <option value="NNE">NNE</option>
+                                <option value="NE">NE</option>
+                                <option value="ENE">ENE</option>
+                                <option value="E">E</option>
+                                <option value="ESE">ESE</option>
+                                <option value="SE">SE</option>
+                                <option value="SSE">SSE</option>
+                                <option value="S">S</option>
+                                <option value="SSW">SSW</option>
+                                <option value="SW">SW</option>
+                                <option value="WSW">WSW</option>
+                                <option value="W">W</option>
+                                <option value="WNW">WNW</option>
+                                <option value="NW">NW</option>
+                                <option value="NNW">NNW</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesWaterTemp">Water Temp</label>
+                        <div class="temp-input-row">
+                            <input type="number" step="any" id="sbesWaterTemp" name="waterTemp" placeholder="Temp" class="temp-input">
+                            <select id="sbesWaterTempUnit" name="waterTempUnit" class="temp-unit-select">
+                                <option value="°F">°F</option>
+                                <option value="°C">°C</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Equipment -->
+                <section class="form-section">
+                    <h2 class="section-header">EQUIPMENT</h2>
+                    
+                    <div class="form-group">
+                        <label for="sbesVessel">Vessel</label>
+                        <select id="sbesVessel" name="vessel" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesBaseStation">Base Station</label>
+                        <select id="sbesBaseStation" name="baseStation" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesPositioning">Positioning</label>
+                        <select id="sbesPositioning" name="positioning" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesFathometer">Fathometer</label>
+                        <select id="sbesFathometer" name="fathometer" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesTransducer">Transducer</label>
+                        <select id="sbesTransducer" name="transducer" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesSvel">SVEL</label>
+                        <select id="sbesSvel" name="svel" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesRadio">Radio</label>
+                        <select id="sbesRadio" name="radio" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Coordinate System -->
+                <section class="form-section">
+                    <h2 class="section-header">COORDINATE SYSTEM</h2>
+                    
+                    <div class="form-group">
+                        <label for="sbesHorzDatum">Horizontal Datum</label>
+                        <select id="sbesHorzDatum" name="horzDatum" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesVertDatum">Vertical Datum</label>
+                        <select id="sbesVertDatum" name="vertDatum" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesCoordSystem">Coordinate System</label>
+                        <input type="text" id="sbesCoordSystem" name="coordSystem" placeholder="Enter coordinate system">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesGeoid">Geoid</label>
+                        <select id="sbesGeoid" name="geoid" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesHorzUnits">Horizontal Units</label>
+                        <select id="sbesHorzUnits" name="horzUnits" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesVertUnits">Vertical Units</label>
+                        <select id="sbesVertUnits" name="vertUnits" class="editable-select">
+                            <option value="">Select or type...</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Position Check-In -->
+                <section class="form-section">
+                    <h2 class="section-header">HORIZONTAL & VERTICAL POSITION CHECK-IN</h2>
+                    
+                    <div class="form-group">
+                        <label for="sbesCheckInCP">Control Point</label>
+                        <select id="sbesCheckInCP" name="checkInCP" class="control-point-select">
+                            <option value="">Select control point...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sbesCheckInEasting">Easting</label>
+                            <input type="text" id="sbesCheckInEasting" name="checkInEasting" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesCheckInNorthing">Northing</label>
+                            <input type="text" id="sbesCheckInNorthing" name="checkInNorthing" placeholder="0.000">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sbesCheckInZElev">Z/Elev</label>
+                            <input type="text" id="sbesCheckInZElev" name="checkInZElev" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesCheckInH">ΔH (calc)</label>
+                            <input type="text" id="sbesCheckInH" name="checkInH" readonly class="calculated">
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesCheckInV">ΔV (calc)</label>
+                            <input type="text" id="sbesCheckInV" name="checkInV" readonly class="calculated">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sbesCheckInHTol">H Tolerance</label>
+                            <input type="text" id="sbesCheckInHTol" name="checkInHTol" placeholder="0.10">
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesCheckInVTol">V Tolerance</label>
+                            <input type="text" id="sbesCheckInVTol" name="checkInVTol" placeholder="0.10">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tide/WSE Check-In -->
+                <section class="form-section">
+                    <h2 class="section-header">TIDE/WSE CHECK-IN</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sbesTideInZ">Z</label>
+                            <input type="text" id="sbesTideInZ" name="tideInZ" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesTideInLoc">Location</label>
+                            <input type="text" id="sbesTideInLoc" name="tideInLoc" placeholder="Enter location">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- GPS Antenna Offset -->
+                <section class="form-section">
+                    <h2 class="section-header">GPS ANTENNA-TO-TRANSDUCER Z OFFSET</h2>
+                    
+                    <div class="form-group">
+                        <label for="sbesGPSAntennaOffset">Offset</label>
+                        <div class="temp-input-row">
+                            <input type="number" step="any" id="sbesGPSAntennaOffset" name="gpsAntennaOffset" placeholder="0.000" class="temp-input">
+                            <select id="sbesGPSAntennaOffsetUnit" name="gpsAntennaOffsetUnit" class="temp-unit-select depth-unit">
+                                <option value="ft">ft</option>
+                                <option value="m">m</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sound Velocity In -->
+                <section class="form-section">
+                    <h2 class="section-header">SOUND VELOCITY MEASUREMENT-IN</h2>
+                    
+                    <div class="form-group">
+                        <label for="sbesSVelInAvg">Avg. value from cast</label>
+                        <div class="temp-input-row">
+                            <input type="number" step="any" id="sbesSVelInAvg" name="svelInAvg" placeholder="Enter value" class="temp-input">
+                            <select id="sbesSVelInUnit" name="svelInUnit" class="temp-unit-select svel-unit">
+                                <option value="F/S">F/S</option>
+                                <option value="M/S">M/S</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bar Check-In -->
+                <section class="form-section">
+                    <h2 class="section-header">BAR CHECK-IN</h2>
+                    
+                    <div class="form-group">
+                        <label for="sbesBarCheckInDraft">Measured Draft at Start of Survey</label>
+                        <div class="temp-input-row">
+                            <input type="number" step="any" id="sbesBarCheckInDraft" name="barCheckInDraft" placeholder="0.000" class="temp-input">
+                            <select id="sbesBarCheckInDraftUnit" name="barCheckInDraftUnit" class="temp-unit-select depth-unit">
+                                <option value="ft">ft</option>
+                                <option value="m">m</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesBarCheckInDepths">Depth(s)</label>
+                        <div class="temp-input-row">
+                            <input type="text" id="sbesBarCheckInDepths" name="barCheckInDepths" placeholder="Enter depths" class="temp-input">
+                            <select id="sbesBarCheckInDepthsUnit" name="barCheckInDepthsUnit" class="temp-unit-select depth-unit">
+                                <option value="ft">ft</option>
+                                <option value="m">m</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Final Elevation Calculator -->
+                <section class="form-section">
+                    <h2 class="section-header">FINAL ELEVATION CALCULATOR</h2>
+                    
+                    <div class="form-group">
+                        <label for="sbesFinalTide">Tide</label>
+                        <input type="text" id="sbesFinalTide" name="finalTide" placeholder="0.000" class="calc-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesFinalBarDepth">Bar Depth Below WL</label>
+                        <div class="temp-input-row">
+                            <input type="number" step="any" id="sbesFinalBarDepth" name="finalBarDepth" placeholder="0.000" class="temp-input calc-input">
+                            <select id="sbesFinalBarDepthUnit" name="finalBarDepthUnit" class="temp-unit-select depth-unit">
+                                <option value="ft">ft</option>
+                                <option value="m">m</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesFinalCalcElev">Calculated Bar Elevation</label>
+                        <input type="text" id="sbesFinalCalcElev" name="finalCalcElev" readonly class="calculated">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesFinalHypack">Hypack's Final Elevation</label>
+                        <input type="text" id="sbesFinalHypack" name="finalHypack" placeholder="0.000" class="calc-input">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sbesFinalZ">ΔZ (calc)</label>
+                            <input type="text" id="sbesFinalZ" name="finalZ" readonly class="calculated">
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesFinalTol">Tolerance</label>
+                            <input type="text" id="sbesFinalTol" name="finalTol" placeholder="0.10">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sound Velocity Out -->
+                <section class="form-section">
+                    <h2 class="section-header">SOUND VELOCITY MEASUREMENT-OUT</h2>
+                    
+                    <div class="form-group">
+                        <label for="sbesSVelOutAvg">Avg. value from cast</label>
+                        <div class="temp-input-row">
+                            <input type="number" step="any" id="sbesSVelOutAvg" name="svelOutAvg" placeholder="Enter value" class="temp-input">
+                            <select id="sbesSVelOutUnit" name="svelOutUnit" class="temp-unit-select svel-unit">
+                                <option value="F/S">F/S</option>
+                                <option value="M/S">M/S</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bar Check-Out -->
+                <section class="form-section">
+                    <h2 class="section-header">BAR CHECK-OUT</h2>
+                    
+                    <div class="form-group">
+                        <label for="sbesBarCheckOutDraft">Measured Draft at End of Survey</label>
+                        <div class="temp-input-row">
+                            <input type="number" step="any" id="sbesBarCheckOutDraft" name="barCheckOutDraft" placeholder="0.000" class="temp-input">
+                            <select id="sbesBarCheckOutDraftUnit" name="barCheckOutDraftUnit" class="temp-unit-select depth-unit">
+                                <option value="ft">ft</option>
+                                <option value="m">m</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sbesBarCheckOutDepths">Depth(s)</label>
+                        <div class="temp-input-row">
+                            <input type="text" id="sbesBarCheckOutDepths" name="barCheckOutDepths" placeholder="Enter depths" class="temp-input">
+                            <select id="sbesBarCheckOutDepthsUnit" name="barCheckOutDepthsUnit" class="temp-unit-select depth-unit">
+                                <option value="ft">ft</option>
+                                <option value="m">m</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Position Check-Out -->
+                <section class="form-section">
+                    <h2 class="section-header">HORIZONTAL & VERTICAL POSITION CHECK-OUT</h2>
+                    
+                    <div class="form-group">
+                        <label for="sbesCheckOutCP">Control Point</label>
+                        <select id="sbesCheckOutCP" name="checkOutCP" class="control-point-select">
+                            <option value="">Select control point...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sbesCheckOutEasting">Easting</label>
+                            <input type="text" id="sbesCheckOutEasting" name="checkOutEasting" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesCheckOutNorthing">Northing</label>
+                            <input type="text" id="sbesCheckOutNorthing" name="checkOutNorthing" placeholder="0.000">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sbesCheckOutZElev">Z/Elev</label>
+                            <input type="text" id="sbesCheckOutZElev" name="checkOutZElev" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesCheckOutH">ΔH (calc)</label>
+                            <input type="text" id="sbesCheckOutH" name="checkOutH" readonly class="calculated">
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesCheckOutV">ΔV (calc)</label>
+                            <input type="text" id="sbesCheckOutV" name="checkOutV" readonly class="calculated">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sbesCheckOutHTol">H Tolerance</label>
+                            <input type="text" id="sbesCheckOutHTol" name="checkOutHTol" placeholder="0.10">
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesCheckOutVTol">V Tolerance</label>
+                            <input type="text" id="sbesCheckOutVTol" name="checkOutVTol" placeholder="0.10">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tide/WSE Check-Out -->
+                <section class="form-section">
+                    <h2 class="section-header">TIDE/WSE CHECK-OUT</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sbesTideOutZ">Z</label>
+                            <input type="text" id="sbesTideOutZ" name="tideOutZ" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesTideOutLoc">Location</label>
+                            <input type="text" id="sbesTideOutLoc" name="tideOutLoc" placeholder="Enter location">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Post-Processing -->
+                <section class="form-section">
+                    <h2 class="section-header">POST-PROCESSING INFORMATION & CHECKS</h2>
+                    
+                    <h3 class="subsection-header">Cross Check Statistics (SBES)</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sbesCrossCheckArithMean">Arithmetic Mean</label>
+                            <input type="text" id="sbesCrossCheckArithMean" name="crossCheckArithMean" placeholder="Tol: 0.2 FT">
+                        </div>
+                        <div class="form-group">
+                            <label for="sbesCrossCheckDiffMean">Difference Mean</label>
+                            <input type="text" id="sbesCrossCheckDiffMean" name="crossCheckDiffMean" placeholder="Enter value">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="sbesCrossCheckStdDev">Standard Deviation</label>
+                        <input type="text" id="sbesCrossCheckStdDev" name="crossCheckStdDev" placeholder="Tol: d<15FT: 0.25, d>15FT: 0.4">
+                    </div>
+                </section>
+
+                <!-- Notes -->
+                <section class="form-section">
+                    <h2 class="section-header">NOTES</h2>
+                    
+                    <div class="form-group">
+                        <textarea id="sbesNotes" name="notes" rows="6" placeholder="Enter detailed notes here..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Photos</label>
+                        <div class="photo-upload-area">
+                            <input type="file" id="sbesPhotoInput" accept="image/*" multiple style="display: none;">
+                            <div class="photo-buttons">
+                                <button type="button" class="btn btn-secondary" onclick="takePhoto('sbes')">
+                                    📷 Take Photo
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="uploadPhoto('sbes')">
+                                    📁 Upload Photo
+                                </button>
+                            </div>
+                            <div id="sbesPhotoPreview" class="photo-preview"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Save Button -->
+                <div class="form-actions">
+                    <button type="button" id="saveSbesBtn" class="btn btn-primary btn-large">
+                        💾 Save SBES Field Log
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modals -->
+        <!-- Control Points Modal -->
+        <div id="controlPointsModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Manage Control Points</h2>
+                    <button class="close-btn" data-close="controlPointsModal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div id="controlPointsList" class="items-list"></div>
+                    <div class="add-item-form">
+                        <h3>Add New Control Point</h3>
+                        <div class="form-group">
+                            <label for="cpName">Name</label>
+                            <input type="text" id="cpName" placeholder="e.g., AC1">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cpEasting">Easting</label>
+                                <input type="text" id="cpEasting" placeholder="0.000">
+                            </div>
+                            <div class="form-group">
+                                <label for="cpNorthing">Northing</label>
+                                <input type="text" id="cpNorthing" placeholder="0.000">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="cpElevation">Elevation</label>
+                            <input type="text" id="cpElevation" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label for="cpDescription">Description (optional)</label>
+                            <input type="text" id="cpDescription" placeholder="Enter description">
+                        </div>
+                        <button type="button" id="addControlPointBtn" class="btn btn-primary">Add Control Point</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dropdowns Modal -->
+        <div id="dropdownsModal" class="modal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2>Manage Dropdown Options</h2>
+                    <button class="close-btn" data-close="dropdownsModal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="dropdown-manager">
+                        <h3 class="dropdown-category">Equipment</h3>
+                        
+                        <div class="dropdown-section">
+                            <h3>Vessels</h3>
+                            <div id="vesselList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newVessel" placeholder="Add new...">
+                                <button type="button" data-add="vessel" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-section">
+                            <h3>Base Stations</h3>
+                            <div id="baseStationList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newBaseStation" placeholder="Add new...">
+                                <button type="button" data-add="baseStation" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-section">
+                            <h3>Positioning</h3>
+                            <div id="positioningList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newPositioning" placeholder="Add new...">
+                                <button type="button" data-add="positioning" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-section">
+                            <h3>Sonars (MBES)</h3>
+                            <div id="sonarList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newSonar" placeholder="Add new...">
+                                <button type="button" data-add="sonar" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-section">
+                            <h3>Frequencies</h3>
+                            <div id="frequencyList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newFrequency" placeholder="Add new...">
+                                <button type="button" data-add="frequency" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-section">
+                            <h3>Fathometers (SBES)</h3>
+                            <div id="fathometerList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newFathometer" placeholder="Add new...">
+                                <button type="button" data-add="fathometer" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-section">
+                            <h3>Transducers (SBES)</h3>
+                            <div id="transducerList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newTransducer" placeholder="Add new...">
+                                <button type="button" data-add="transducer" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-section">
+                            <h3>SVEL</h3>
+                            <div id="svelList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newSvel" placeholder="Add new...">
+                                <button type="button" data-add="svel" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-section">
+                            <h3>Radios</h3>
+                            <div id="radioList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newRadio" placeholder="Add new...">
+                                <button type="button" data-add="radio" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <h3 class="dropdown-category">Weather</h3>
+                        
+                        <div class="dropdown-section">
+                            <h3>Weather Conditions</h3>
+                            <div id="weatherConditionsList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newWeatherCondition" placeholder="Add new...">
+                                <button type="button" data-add="weatherCondition" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <h3 class="dropdown-category">Coordinate System</h3>
+                        
+                        <div class="dropdown-section">
+                            <h3>Horizontal Datums</h3>
+                            <div id="horzDatumList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newHorzDatum" placeholder="Add new...">
+                                <button type="button" data-add="horzDatum" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-section">
+                            <h3>Vertical Datums</h3>
+                            <div id="vertDatumList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newVertDatum" placeholder="Add new...">
+                                <button type="button" data-add="vertDatum" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-section">
+                            <h3>Geoids</h3>
+                            <div id="geoidList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newGeoid" placeholder="Add new...">
+                                <button type="button" data-add="geoid" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown-section">
+                            <h3>Units</h3>
+                            <div id="unitsList" class="items-list small"></div>
+                            <div class="add-inline">
+                                <input type="text" id="newUnit" placeholder="Add new...">
+                                <button type="button" data-add="units" class="btn btn-small">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Forms Modal -->
+        <div id="savedFormsModal" class="modal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2>Saved Forms</h2>
+                    <button class="close-btn" data-close="savedFormsModal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div id="savedFormsList" class="saved-forms-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save As Modal -->
+        <div id="saveAsModal" class="modal">
+            <div class="modal-content modal-small">
+                <div class="modal-header">
+                    <h2>Save Form As</h2>
+                    <button class="close-btn" data-close="saveAsModal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="saveFormName">Form Name</label>
+                        <input type="text" id="saveFormName" placeholder="Enter a name for this form">
+                    </div>
+                    <div class="form-group">
+                        <small class="save-hint">Example: Harbor Survey Nov 2024</small>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" id="confirmSaveBtn" class="btn btn-primary">Save</button>
+                        <button type="button" class="btn btn-secondary" data-close="saveAsModal">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Templates Modal -->
+        <div id="templatesModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Manage Templates</h2>
+                    <button class="close-btn" data-close="templatesModal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div id="templatesList" class="items-list"></div>
+                    <div class="template-actions">
+                        <button type="button" id="saveAsTemplateBtn" class="btn btn-primary">Save Current as Template</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save As Template Modal -->
+        <div id="saveTemplateModal" class="modal">
+            <div class="modal-content modal-small">
+                <div class="modal-header">
+                    <h2>Save as Template</h2>
+                    <button class="close-btn" data-close="saveTemplateModal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="saveTemplateName">Template Name</label>
+                        <input type="text" id="saveTemplateName" placeholder="Enter a name for this template">
+                    </div>
+                    <div class="form-group">
+                        <small class="save-hint">Example: Harbor Project Setup</small>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" id="confirmSaveTemplateBtn" class="btn btn-primary">Save</button>
+                        <button type="button" class="btn btn-secondary" data-close="saveTemplateModal">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
